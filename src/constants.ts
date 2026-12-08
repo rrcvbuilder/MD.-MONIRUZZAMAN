@@ -1,0 +1,310 @@
+import { DefectLibItem, ProductionColumn } from './types';
+export { LOGO, NAME } from './assets_b64';
+
+export interface AppThemeOption {
+  id: string;
+  name: string;
+  swatch: string;
+  accentHex: string;
+  lightBg: string;
+  darkBg: string;
+  lightHeader: string;
+  darkHeader: string;
+}
+
+export const APP_THEMES: AppThemeOption[] = [
+  {
+    id: 'midnight',
+    name: 'Midnight Slate',
+    swatch: '#0f172a',
+    accentHex: '#334155',
+    lightBg: 'linear-gradient(160deg, #f8fafc 0%, #f1f5f9 100%)',
+    darkBg: 'linear-gradient(160deg, #020617 0%, #0f172a 100%)',
+    lightHeader: 'rgba(255,255,255,0.92)',
+    darkHeader: 'rgba(15,23,42,0.92)',
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean Blue',
+    swatch: '#2563eb',
+    accentHex: '#2563eb',
+    lightBg: 'linear-gradient(160deg, #eff6ff 0%, #f8fafc 60%, #e0f2fe 100%)',
+    darkBg: 'linear-gradient(160deg, #081229 0%, #0f172a 60%, #0c1e38 100%)',
+    lightHeader: 'rgba(239,246,255,0.92)',
+    darkHeader: 'rgba(12,24,48,0.92)',
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald Knit',
+    swatch: '#059669',
+    accentHex: '#059669',
+    lightBg: 'linear-gradient(160deg, #ecfdf5 0%, #f8fafc 60%, #d1fae5 100%)',
+    darkBg: 'linear-gradient(160deg, #041d15 0%, #0f172a 60%, #06281e 100%)',
+    lightHeader: 'rgba(236,253,245,0.92)',
+    darkHeader: 'rgba(6,33,24,0.92)',
+  },
+  {
+    id: 'rose',
+    name: 'Rose Atelier',
+    swatch: '#e11d48',
+    accentHex: '#e11d48',
+    lightBg: 'linear-gradient(160deg, #fff1f2 0%, #fdf2f8 55%, #ffe4e6 100%)',
+    darkBg: 'linear-gradient(160deg, #250812 0%, #0f172a 60%, #2b0918 100%)',
+    lightHeader: 'rgba(255,241,242,0.92)',
+    darkHeader: 'rgba(38,10,20,0.92)',
+  },
+  {
+    id: 'violet',
+    name: 'Royal Violet',
+    swatch: '#7c3aed',
+    accentHex: '#7c3aed',
+    lightBg: 'linear-gradient(160deg, #f5f3ff 0%, #faf5ff 55%, #ede9fe 100%)',
+    darkBg: 'linear-gradient(160deg, #170d2e 0%, #0f172a 60%, #1e103b 100%)',
+    lightHeader: 'rgba(245,243,255,0.92)',
+    darkHeader: 'rgba(24,14,48,0.92)',
+  },
+  {
+    id: 'amber',
+    name: 'Amber Gold',
+    swatch: '#d97706',
+    accentHex: '#d97706',
+    lightBg: 'linear-gradient(160deg, #fffbeb 0%, #fefce8 55%, #fef3c7 100%)',
+    darkBg: 'linear-gradient(160deg, #241805 0%, #0f172a 60%, #2b1d07 100%)',
+    lightHeader: 'rgba(255,251,235,0.92)',
+    darkHeader: 'rgba(34,23,8,0.92)',
+  },
+  {
+    id: 'teal',
+    name: 'Teal Mint',
+    swatch: '#0d9488',
+    accentHex: '#0d9488',
+    lightBg: 'linear-gradient(160deg, #f0fdfa 0%, #f8fafc 60%, #ccfbf1 100%)',
+    darkBg: 'linear-gradient(160deg, #041f1e 0%, #0f172a 60%, #072928 100%)',
+    lightHeader: 'rgba(240,253,250,0.92)',
+    darkHeader: 'rgba(6,34,33,0.92)',
+  },
+  {
+    id: 'crimson',
+    name: 'Crimson Thread',
+    swatch: '#dc2626',
+    accentHex: '#dc2626',
+    lightBg: 'linear-gradient(160deg, #fef2f2 0%, #fff7ed 60%, #fee2e2 100%)',
+    darkBg: 'linear-gradient(160deg, #260909 0%, #0f172a 60%, #290c0c 100%)',
+    lightHeader: 'rgba(254,242,242,0.92)',
+    darkHeader: 'rgba(36,10,10,0.92)',
+  },
+  {
+    id: 'indigo',
+    name: 'Indigo Loom',
+    swatch: '#4f46e5',
+    accentHex: '#4f46e5',
+    lightBg: 'linear-gradient(160deg, #eef2ff 0%, #f8fafc 60%, #e0e7ff 100%)',
+    darkBg: 'linear-gradient(160deg, #0d1130 0%, #0f172a 60%, #121840 100%)',
+    lightHeader: 'rgba(238,242,255,0.92)',
+    darkHeader: 'rgba(15,20,52,0.92)',
+  },
+  {
+    id: 'nordic',
+    name: 'Nordic Mist',
+    swatch: '#0284c7',
+    accentHex: '#0284c7',
+    lightBg: 'linear-gradient(160deg, #f0f9ff 0%, #f1f5f9 60%, #e0f2fe 100%)',
+    darkBg: 'linear-gradient(160deg, #071926 0%, #0f172a 60%, #0a2233 100%)',
+    lightHeader: 'rgba(240,249,255,0.92)',
+    darkHeader: 'rgba(9,28,42,0.92)',
+  },
+  {
+    id: 'carbon',
+    name: 'Carbon Graphite',
+    swatch: '#475569',
+    accentHex: '#475569',
+    lightBg: 'linear-gradient(160deg, #f4f4f5 0%, #e4e4e7 100%)',
+    darkBg: 'linear-gradient(160deg, #09090b 0%, #18181b 100%)',
+    lightHeader: 'rgba(244,244,245,0.92)',
+    darkHeader: 'rgba(24,24,27,0.92)',
+  },
+  {
+    id: 'sunset',
+    name: 'Sunset Coral',
+    swatch: '#ea580c',
+    accentHex: '#ea580c',
+    lightBg: 'linear-gradient(160deg, #fff7ed 0%, #fef2f2 60%, #ffedd5 100%)',
+    darkBg: 'linear-gradient(160deg, #271206 0%, #0f172a 60%, #2c1408 100%)',
+    lightHeader: 'rgba(255,247,237,0.92)',
+    darkHeader: 'rgba(38,18,8,0.92)',
+  },
+];
+
+export const PT: [number, number, number, string, number, number, number][] = [
+  [51, 90, 13, "0 0", 1, 1, 2],
+  [91, 150, 20, "1 1", 1, 2, 3],
+  [151, 280, 32, "1 1", 2, 3, 5],
+  [281, 500, 50, "2 2", 3, 5, 7],
+  [501, 1200, 80, "3 3", 5, 7, 10],
+  [1201, 3200, 125, "5 5", 7, 10, 14],
+  [3201, 10000, 200, "7 7", 10, 14, 21],
+  [10001, 35000, 315, "10 10", 14, 21, 21],
+  [35001, 150000, 500, "14 14", 21, 21, 21],
+  [150001, 500000, 800, "21 21", 21, 21, 21],
+  [500001, 1e12, 1250, "21 21", 21, 21, 21],
+];
+
+export const LOT: [number, number, string, string, string][] = [
+  [2, 8, "A", "A", "B"],
+  [9, 15, "A", "B", "C"],
+  [16, 25, "B", "C", "D"],
+  [26, 50, "C", "D", "E"],
+  [51, 90, "C", "E", "F"],
+  [91, 150, "D", "F", "G"],
+  [151, 280, "E", "G", "H"],
+  [281, 500, "F", "H", "J"],
+  [501, 1200, "G", "J", "K"],
+  [1201, 3200, "H", "K", "L"],
+  [3201, 10000, "J", "L", "M"],
+  [10001, 35000, "K", "M", "N"],
+  [35001, 150000, "L", "N", "P"],
+  [150001, 500000, "M", "P", "Q"],
+  [500001, 1e12, "N", "Q", "R"],
+];
+
+export const SZ: Record<string, number> = {
+  A: 2, B: 3, C: 5, D: 8, E: 13, F: 20, G: 32, H: 50,
+  J: 80, K: 125, L: 200, M: 315, N: 500, P: 800, Q: 1250, R: 2000,
+};
+
+export const AQLS = ["0.65", "1.0", "1.5", "2.5", "4.0", "6.5"];
+export const STY = [
+  "Fabric Construction", "Fabric Colour", "Button hole", "Button stitch", "Thread",
+  "Size Label", "Main Label", "Care Label", "Barcode No.", "Poly",
+  "Workman ship", "Embroidery", "Print", "Folding", "Carton"
+];
+
+export const DLIB: DefectLibItem[] = [
+  ["Open seam", "Major"],
+  ["Skip stitch", "Major"],
+  ["Broken stitch", "Major"],
+  ["Oil stain", "Major"],
+  ["Hole", "Critical"],
+  ["Shading", "Major"],
+  ["Puckering", "Minor"],
+  ["Uneven hem", "Minor"],
+  ["Loose thread", "Minor"],
+  ["Wrong label", "Major"],
+  ["Needle mark", "Critical"],
+  ["Measurement out", "Major"],
+].map(([n, sev]) => ({ n, sev: sev as DefectLibItem['sev'] }));
+
+export const MPRE = [
+  "Chest", "Body length", "Shoulder", "Sleeve length",
+  "Waist", "Hem", "Neck width", "Armhole"
+];
+
+export const MSIGS: [string, string][] = [
+  ["ms_qi", "Line Q.I"],
+  ["ms_ch", "Line /CH"],
+  ["ms_fl", "Floor In-Charge"],
+  ["ms_qc", "QC"],
+  ["ms_apm", "APM / PM"],
+  ["ms_qm", "Qc. Manager"],
+];
+
+export const BASE_PROD_COLS: [string, string][] = [
+  ["buyer", "BUYER"],
+  ["model", "MODEL NO"],
+  ["order", "ORDER NO"],
+  ["qty", "ORDER QTY"],
+  ["cutting", "CUTTING"],
+  ["print", "PRINT/EMB."],
+  ["input", "INPUT"],
+  ["output", "OUTPUT"],
+  ["qc", "QC PASS"],
+  ["finishing", "FINISHING"],
+  ["carton", "CARTON"],
+  ["inspection", "INSPECTION"],
+  ["remark", "REMARK"],
+];
+
+export const defProdCols = (): ProductionColumn[] =>
+  BASE_PROD_COLS.map(([key, label]) => ({ key, label, type: 'text' }));
+
+export const TX_BN: Record<string, string> = {
+  "Reports": "রিপোর্ট",
+  "All Report": "অল রিপোর্ট",
+  "Production": "প্রোডাকশন",
+  "Appearance": "থিম ও চেহারা",
+  "Security": "নিরাপত্তা",
+  "Profile": "প্রোফাইল",
+  "Backup and restore": "ব্যাকআপ ও রিস্টোর",
+  "Insights": "ইনসাইট",
+  "Settings": "সেটিংস",
+  "New inspection": "নতুন ইন্সপেকশন",
+  "Search": "খুঁজুন",
+  "Filter": "ফিল্টার",
+  "Pass": "পাস",
+  "Fail": "ফেল",
+  "Hold": "হোল্ড",
+  "Pending": "বাকি",
+  "All": "সব",
+  "Back": "পেছনে",
+  "Save": "সেভ",
+  "Saved": "সেভ হয়েছে",
+  "Edit": "এডিট",
+  "Delete": "মুছুন",
+  "Duplicate": "কপি",
+  "Re-inspect": "পুনঃপরিদর্শন",
+  "Share PDF": "PDF শেয়ার",
+  "Save PDF": "PDF সেভ",
+  "Print": "প্রিন্ট",
+  "More": "আরও",
+  "Log in": "লগইন",
+  "Sign up": "সাইন আপ",
+  "Create account": "অ্যাকাউন্ট খুলুন",
+  "Username": "ইউজারনেম",
+  "Password": "পাসওয়ার্ড",
+  "Full name": "পুরো নাম",
+  "Log out": "লগআউট",
+  "Language": "ভাষা",
+  "Dark mode": "ডার্ক মোড",
+  "Account": "অ্যাকাউন্ট",
+  "Company": "কোম্পানি",
+  "Report": "রিপোর্ট",
+  "Photos": "ছবি",
+  "PDF": "PDF",
+  "App": "অ্যাপ",
+  "Data": "ডেটা",
+  "Users": "ইউজার",
+  "Apply": "প্রয়োগ",
+  "Reset": "রিসেট",
+  "Date": "তারিখ",
+  "Today": "আজ",
+  "Last 7 days": "শেষ ৭ দিন",
+  "Last 30 days": "শেষ ৩০ দিন",
+  "Result": "ফলাফল",
+  "Type": "ধরন",
+  "Sort": "সাজান",
+  "Newest": "নতুন আগে",
+  "Oldest": "পুরনো আগে",
+  "Most defects": "Defect বেশি আগে",
+  "Preview and PDF": "প্রিভিউ ও PDF",
+  "Pass rate": "পাসের হার",
+  "Total": "মোট",
+  "Top defects": "বেশি আসা Defect",
+  "By buyer": "Buyer অনুযায়ী",
+  "Last 7 days chart": "শেষ ৭ দিন",
+  "Backup": "ব্যাকআপ",
+  "Import": "ইম্পোর্ট",
+  "Export CSV": "CSV এক্সপোর্ট",
+  "Camera": "ক্যামেরা",
+  "Gallery": "গ্যালারি",
+  "Scan": "স্ক্যান",
+  "Now": "এখন",
+  "Done": "শেষ",
+  "Cancel": "বাতিল",
+  "Clear": "মুছে ফেলুন",
+  "Undo": "আগের অবস্থা",
+  "Rotate": "ঘোরান",
+  "Saved Style Measurements": "সেভ করা স্টাইল মাপ",
+  "Daily Notifications": "দৈনিক নোটিফিকেশন",
+  "Cloud Sync": "অনলাইন ক্লাউড সিঙ্ক",
+  "Upload Report": "অল রিপোর্টে আপলোড",
+};

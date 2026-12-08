@@ -1,0 +1,387 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'mns645bd@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'title', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'title', 'username', 'role', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.title is string && data.title.size() <= 80 &&
+        (!('username' in data) || (data.username is string && data.username.size() <= 80)) &&
+        data.role in ['Inspector', 'Admin'] &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'phone', 'username', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId &&
+        data.email is string && data.email.size() <= 200 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('username' in data) || (data.username is string && data.username.size() <= 80)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReport(data, userId, reportId) {
+      return data.keys().hasAll(['id', 'ownerId', 'no', 'buyer', 'style', 'date', 'result', 'final', 'payload', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'no', 'type', 'typeOther', 'buyer', 'order', 'style', 'item', 'date', 'by', 'result', 'final', 'payload', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == reportId &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId &&
+        data.no is string && data.no.size() <= 64 &&
+        (!('type' in data) || (data.type is string && data.type.size() <= 40)) &&
+        (!('typeOther' in data) || (data.typeOther is string && data.typeOther.size() <= 80)) &&
+        data.buyer is string && data.buyer.size() <= 120 &&
+        (!('order' in data) || (data.order is string && data.order.size() <= 120)) &&
+        data.style is string && data.style.size() <= 120 &&
+        (!('item' in data) || (data.item is string && data.item.size() <= 120)) &&
+        data.date is string && data.date.size() <= 20 &&
+        (!('by' in data) || (data.by is string && data.by.size() <= 120)) &&
+        data.result in ['', 'Pass', 'Fail', 'Hold'] &&
+        data.final is bool &&
+        data.payload is map &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidReportPhoto(data, userId, reportId, photoId) {
+      return data.keys().hasAll(['id', 'ownerId', 'reportId', 'orderIndex', 'src', 'cap', 'def', 'sev', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'reportId', 'orderIndex', 'src', 'cap', 'def', 'sev', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == photoId &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId &&
+        data.reportId is string && data.reportId.size() >= 1 && data.reportId.size() <= 128 && data.reportId == reportId &&
+        data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 200 &&
+        data.src is string && data.src.size() <= 750000 &&
+        data.cap is string && data.cap.size() <= 300 &&
+        data.def is string && data.def.size() <= 120 &&
+        data.sev is string && data.sev.size() <= 32 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStyleMeasurement(data, userId, styleId) {
+      return data.keys().hasAll(['id', 'ownerId', 'styleNo', 'buyer', 'unit', 'readCols', 'specLocked', 'sizes', 'pts', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'styleNo', 'buyer', 'unit', 'readCols', 'specLocked', 'sizes', 'pts', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == styleId &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId &&
+        data.styleNo is string && data.styleNo.size() >= 1 && data.styleNo.size() <= 120 &&
+        data.buyer is string && data.buyer.size() <= 120 &&
+        data.unit in ['cm', 'inch'] &&
+        data.readCols is number && data.readCols >= 1 && data.readCols <= 12 &&
+        data.specLocked is bool &&
+        data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 20 && data.sizes[0] is string &&
+        data.pts is list && data.pts.size() <= 80 && (data.pts.size() == 0 || data.pts[0] is map) &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidProductionReport(data, userId, prodId) {
+      return data.keys().hasAll(['id', 'ownerId', 'date', 'title', 'cols', 'rows', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'date', 'title', 'cols', 'rows', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == prodId &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId &&
+        data.date is string && data.date.size() <= 20 &&
+        data.title is string && data.title.size() <= 160 &&
+        data.cols is list && data.cols.size() <= 40 && (data.cols.size() == 0 || data.cols[0] is map) &&
+        data.rows is list && data.rows.size() <= 200 && (data.rows.size() == 0 || data.rows[0] is map) &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidUserConfig(data, userId, configId) {
+      return data.keys().hasAll(['id', 'ownerId', 'data', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'data', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == configId &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == userId &&
+        data.data is map &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSharedReport(data, sharedId) {
+      return data.keys().hasAll(['id', 'uploaderId', 'uploaderName', 'kind', 'reportType', 'no', 'buyer', 'style', 'date', 'result', 'payload', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uploaderId', 'uploaderName', 'kind', 'reportType', 'no', 'buyer', 'order', 'style', 'date', 'result', 'payload', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == sharedId &&
+        data.uploaderId is string && data.uploaderId.size() >= 1 && data.uploaderId.size() <= 128 &&
+        data.uploaderName is string && data.uploaderName.size() >= 1 && data.uploaderName.size() <= 120 &&
+        data.kind in ['inspection', 'production'] &&
+        data.reportType is string && data.reportType.size() <= 60 &&
+        data.no is string && data.no.size() <= 64 &&
+        data.buyer is string && data.buyer.size() <= 120 &&
+        (!('order' in data) || (data.order is string && data.order.size() <= 120)) &&
+        data.style is string && data.style.size() <= 120 &&
+        data.date is string && data.date.size() <= 20 &&
+        data.result in ['', 'Pass', 'Fail', 'Hold'] &&
+        data.payload is map &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedPhoto(data, sharedId, photoId) {
+      return data.keys().hasAll(['id', 'uploaderId', 'sharedId', 'orderIndex', 'src', 'cap', 'def', 'sev', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uploaderId', 'sharedId', 'orderIndex', 'src', 'cap', 'def', 'sev', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == photoId &&
+        data.uploaderId is string && data.uploaderId.size() >= 1 && data.uploaderId.size() <= 128 &&
+        data.sharedId is string && data.sharedId.size() >= 1 && data.sharedId.size() <= 128 && data.sharedId == sharedId &&
+        data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 200 &&
+        data.src is string && data.src.size() <= 750000 &&
+        data.cap is string && data.cap.size() <= 300 &&
+        data.def is string && data.def.size() <= 120 &&
+        data.sev is string && data.sev.size() <= 32 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSharedConfig(data, configId) {
+      return data.keys().hasAll(['id', 'updatedBy', 'data', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'updatedBy', 'updatedByName', 'data', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == configId &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        (!('updatedByName' in data) || (data.updatedByName is string && data.updatedByName.size() <= 120)) &&
+        data.data is map &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Match Blocks ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin() && resource.data.uid is string;
+      allow create, update, delete: if false;
+    }
+
+    // Shared Team Reports (All Report Tab - readable by all signed-in team members)
+    match /sharedReports/{sharedId} {
+      allow get: if isValidId(sharedId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.id is string;
+      allow create: if isValidId(sharedId) && isSignedIn() &&
+        isValidSharedReport(incoming(), sharedId) &&
+        incoming().uploaderId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(sharedId) && isSignedIn() &&
+        isValidSharedReport(incoming(), sharedId) && (
+          isAdmin() ||
+          (
+            existing().uploaderId == request.auth.uid &&
+            incoming().id == existing().id &&
+            incoming().uploaderId == existing().uploaderId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time
+          )
+        );
+      allow delete: if isValidId(sharedId) && isSignedIn() &&
+        (isAdmin() || existing().uploaderId == request.auth.uid);
+
+      match /photos/{photoId} {
+        allow get: if isValidId(sharedId) && isValidId(photoId) && isSignedIn();
+        allow list: if isSignedIn() && resource.data.sharedId == sharedId;
+        allow create, update: if isValidId(sharedId) && isValidId(photoId) && isSignedIn() &&
+          isValidSharedPhoto(incoming(), sharedId, photoId) &&
+          incoming().uploaderId == request.auth.uid &&
+          exists(/databases/$(database)/documents/sharedReports/$(sharedId)) &&
+          get(/databases/$(database)/documents/sharedReports/$(sharedId)).data.uploaderId == request.auth.uid &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(sharedId) && isValidId(photoId) && isSignedIn() &&
+          (isAdmin() || get(/databases/$(database)/documents/sharedReports/$(sharedId)).data.uploaderId == request.auth.uid);
+      }
+    }
+
+    // Shared Team Config (Daily Notifications & Broadcasts synced across all users)
+    match /sharedConfig/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.id is string;
+      allow create, update: if isValidId(configId) && isSignedIn() &&
+        isValidSharedConfig(incoming(), configId) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() && resource.data.uid is string;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        (incoming().role == 'Inspector' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isSignedIn() &&
+        isValidUserProfile(incoming(), userId) && (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().uid == existing().uid &&
+            incoming().role == existing().role &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'title', 'username', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) || isAdmin()) && resource.data.uid == userId;
+        allow create: if isValidId(userId) && isValidId(docId) && isOwner(userId) &&
+          isValidPrivateInfo(incoming(), userId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId) && isSignedIn() &&
+          isValidPrivateInfo(incoming(), userId) && (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().uid == existing().uid &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'username', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /reports/{reportId} {
+        allow get: if isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId) && isValidId(reportId) && isOwner(userId) &&
+          isValidReport(incoming(), userId, reportId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(reportId) && isSignedIn() &&
+          isValidReport(incoming(), userId, reportId) && (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              existing().final == false &&
+              incoming().id == existing().id &&
+              incoming().ownerId == existing().ownerId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'no', 'type', 'typeOther', 'buyer', 'order', 'style', 'item',
+                'date', 'by', 'result', 'final', 'payload', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(reportId) && (isAdmin() || (isOwner(userId) && existing().final == false));
+
+        match /photos/{photoId} {
+          allow get: if isValidId(userId) && isValidId(reportId) && isValidId(photoId) && (isOwner(userId) || isAdmin());
+          allow list: if (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId && resource.data.reportId == reportId;
+          allow create: if isValidId(userId) && isValidId(reportId) && isValidId(photoId) && isOwner(userId) &&
+            isValidReportPhoto(incoming(), userId, reportId, photoId) &&
+            exists(/databases/$(database)/documents/users/$(userId)/reports/$(reportId)) &&
+            incoming().updatedAt == request.time;
+          allow update: if isValidId(userId) && isValidId(reportId) && isValidId(photoId) && isSignedIn() &&
+            isValidReportPhoto(incoming(), userId, reportId, photoId) &&
+            exists(/databases/$(database)/documents/users/$(userId)/reports/$(reportId)) && (
+              isAdmin() ||
+              (
+                isOwner(userId) &&
+                get(/databases/$(database)/documents/users/$(userId)/reports/$(reportId)).data.final == false &&
+                incoming().id == existing().id &&
+                incoming().ownerId == existing().ownerId &&
+                incoming().reportId == existing().reportId &&
+                incoming().updatedAt == request.time &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['orderIndex', 'src', 'cap', 'def', 'sev', 'updatedAt'])
+              )
+            );
+          allow delete: if isValidId(userId) && isValidId(reportId) && isValidId(photoId) && (
+            isAdmin() ||
+            (isOwner(userId) && get(/databases/$(database)/documents/users/$(userId)/reports/$(reportId)).data.final == false)
+          );
+        }
+      }
+
+      match /styleMeasurements/{styleId} {
+        allow get: if isValidId(userId) && isValidId(styleId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId) && isValidId(styleId) && isOwner(userId) &&
+          isValidStyleMeasurement(incoming(), userId, styleId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(styleId) && isSignedIn() &&
+          isValidStyleMeasurement(incoming(), userId, styleId) && (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().id == existing().id &&
+              incoming().ownerId == existing().ownerId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'styleNo', 'buyer', 'unit', 'readCols', 'specLocked', 'sizes', 'pts', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(styleId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /production/{prodId} {
+        allow get: if isValidId(userId) && isValidId(prodId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId) && isValidId(prodId) && isOwner(userId) &&
+          isValidProductionReport(incoming(), userId, prodId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(prodId) && isSignedIn() &&
+          isValidProductionReport(incoming(), userId, prodId) && (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().id == existing().id &&
+              incoming().ownerId == existing().ownerId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'date', 'title', 'cols', 'rows', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(prodId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /config/{configId} {
+        allow get: if isValidId(userId) && isValidId(configId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId) && isValidId(configId) && isOwner(userId) &&
+          isValidUserConfig(incoming(), userId, configId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(configId) && isSignedIn() &&
+          isValidUserConfig(incoming(), userId, configId) && (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().id == existing().id &&
+              incoming().ownerId == existing().ownerId &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['data', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(configId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

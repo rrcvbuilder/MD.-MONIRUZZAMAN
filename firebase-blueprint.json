@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Inspector or admin user profile stored without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Inspector", "Admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "title", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private PII for a user account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "InspectionReport": {
+      "title": "InspectionReport",
+      "description": "Garment quality control inspection report with AQL, defects, measurement sheet, cartons, and barcodes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "no": { "type": "string", "maxLength": 64 },
+        "type": { "type": "string", "maxLength": 40 },
+        "typeOther": { "type": "string", "maxLength": 80 },
+        "buyer": { "type": "string", "maxLength": 120 },
+        "order": { "type": "string", "maxLength": 120 },
+        "style": { "type": "string", "maxLength": 120 },
+        "item": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "by": { "type": "string", "maxLength": 120 },
+        "result": { "type": "string", "enum": ["", "Pass", "Fail", "Hold"] },
+        "final": { "type": "boolean" },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "no", "buyer", "style", "date", "result", "final", "payload", "createdAt", "updatedAt"]
+    },
+    "ReportPhoto": {
+      "title": "ReportPhoto",
+      "description": "Compressed inspection photo stored in a report subcollection to stay well under the 1MB document limit.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderIndex": { "type": "number" },
+        "src": { "type": "string", "maxLength": 750000 },
+        "cap": { "type": "string", "maxLength": 300 },
+        "def": { "type": "string", "maxLength": 120 },
+        "sev": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "reportId", "orderIndex", "src", "cap", "def", "sev", "updatedAt"]
+    },
+    "StyleMeasurement": {
+      "title": "StyleMeasurement",
+      "description": "Saved actual measurement sheet template keyed by style for automatic reuse.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "styleNo": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "buyer": { "type": "string", "maxLength": 120 },
+        "unit": { "type": "string", "enum": ["cm", "inch"] },
+        "readCols": { "type": "number" },
+        "specLocked": { "type": "boolean" },
+        "sizes": { "type": "array" },
+        "pts": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "styleNo", "buyer", "unit", "readCols", "specLocked", "sizes", "pts", "createdAt", "updatedAt"]
+    },
+    "ProductionReport": {
+      "title": "ProductionReport",
+      "description": "Daily garment production tracking report with dynamic columns and rows.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": { "type": "string", "maxLength": 20 },
+        "title": { "type": "string", "maxLength": 160 },
+        "cols": { "type": "array" },
+        "rows": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "title", "cols", "rows", "createdAt", "updatedAt"]
+    },
+    "UserConfig": {
+      "title": "UserConfig",
+      "description": "Synced app settings, buyer templates, suggestion lists, and daily order notification reminders.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "data": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "data", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated private user PII document (email)."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/InspectionReport" },
+      "description": "Inspection reports owned by the user."
+    },
+    "/users/{userId}/reports/{reportId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/ReportPhoto" },
+      "description": "Photos belonging to an inspection report."
+    },
+    "/users/{userId}/styleMeasurements/{styleId}": {
+      "schema": { "$ref": "#/entities/StyleMeasurement" },
+      "description": "Saved style measurement sheets for instant lookup and auto-fill."
+    },
+    "/users/{userId}/production/{prodId}": {
+      "schema": { "$ref": "#/entities/ProductionReport" },
+      "description": "Saved daily production reports."
+    },
+    "/users/{userId}/config/{configId}": {
+      "schema": { "$ref": "#/entities/UserConfig" },
+      "description": "User app settings, templates, and daily notification schedules."
+    },
+    "/sharedReports/{sharedId}": {
+      "schema": { "$ref": "#/entities/InspectionReport" },
+      "description": "Team-wide shared reports uploaded to the All Report tab."
+    },
+    "/sharedReports/{sharedId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/ReportPhoto" },
+      "description": "Photos attached to a shared report."
+    },
+    "/sharedConfig/{configId}": {
+      "schema": { "$ref": "#/entities/UserConfig" },
+      "description": "Shared team notification reminders broadcast to all users."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MM Knitwear Inspection",
+  "description": "Garment quality control inspection, AQL sampling, dynamic measurement sheets, production tracking, and real-time Firebase cloud sync for M. M. Knitwear Ltd.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-padding-top: 120px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Realistic textile knit micro-surface & tactile elevation */
+.tactile-card {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 24px -4px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.dark .tactile-card {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 10px 26px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.tactile-inset {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.dark .tactile-inset {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Bold border styling for Actual Measurement column in Editor */
+.actual-meas-th {
+  border-left: 2.5px solid #0f172a !important;
+  border-right: 2.5px solid #0f172a !important;
+  border-top: 2.5px solid #0f172a !important;
+}
+
+.dark .actual-meas-th {
+  border-left: 2.5px solid #e2e8f0 !important;
+  border-right: 2.5px solid #e2e8f0 !important;
+  border-top: 2.5px solid #e2e8f0 !important;
+}
+
+.actual-meas-td {
+  border-left: 2.5px solid #0f172a !important;
+  border-right: 2.5px solid #0f172a !important;
+}
+
+.dark .actual-meas-td {
+  border-left: 2.5px solid #e2e8f0 !important;
+  border-right: 2.5px solid #e2e8f0 !important;
+}
+
+.actual-meas-last {
+  border-bottom: 2.5px solid #0f172a !important;
+}
+
+.dark .actual-meas-last {
+  border-bottom: 2.5px solid #e2e8f0 !important;
+}
+
+/* Barcode Laser Frame */
+@keyframes laserSweep {
+  from { top: 6%; }
+  to { top: 92%; }
+}
+
+.laser-beam {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  height: 3.5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #ef4444 18%, #ff2e2e 50%, #ef4444 82%, transparent);
+  box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.65);
+  animation: laserSweep 1.8s ease-in-out infinite alternate;
+}
+
+.laser-hit .laser-beam {
+  background: linear-gradient(90deg, transparent, #10b981 18%, #22c55e 50%, #10b981 82%, transparent);
+  box-shadow: 0 0 18px 6px rgba(16, 185, 129, 0.85);
+}
+
+.laser-fail .laser-beam {
+  background: linear-gradient(90deg, transparent, #dc2626 18%, #ef4444 50%, #dc2626 82%, transparent);
+  box-shadow: 0 0 18px 6px rgba(220, 38, 38, 0.9);
+}
+
+/* Guarantee crisp dark text in light mode and crisp white text in dark mode */
+html:not(.dark) body {
+  color: #0f172a;
+}
+
+html.dark body {
+  color: #ffffff;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #ffffff;
+}
+
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  color: #0f172a;
+}
+
+/* Printable paper wrapper scaling & layout */
+#ppw {
+  width: 794px;
+  transform-origin: 0 0;
+}
+
+#ppw .fp,
+#ppw .pg {
+  border-bottom: 3px solid #cbd5e1;
+}
+
+#ppw .pgl {
+  zoom: 0.7071;
+  border-bottom: 3px solid #cbd5e1;
+}
+
+#pdoc {
+  display: none;
+}
+
+@page {
+  margin: 0;
+}
+
+@page land {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@page prod {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #pv {
+    border: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #ppw {
+    transform: none !important;
+  }
+  #ppw .pgl {
+    zoom: 1 !important;
+    page: land;
+    border-bottom: 0 !important;
+  }
+  #ppw .fp,
+  #ppw .pg {
+    border-bottom: 0 !important;
+  }
+  body.pp-print > *:not(#pdoc) {
+    display: none !important;
+  }
+  body.pp-print #pdoc {
+    display: block !important;
+    page: prod;
+  }
+  body.pp-print {
+    background: #fff5f9 !important;
+  }
+  body.pp-print,
+  body.pp-print * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #pdoc .pd {
+    zoom: 0.7;
+  }
+  #pdoc .pd tr {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
